@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>مهمة إسعاد Bebşko 🎮💖</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    font-family: 'Cairo', sans-serif;
+    overflow: hidden;
+    background: linear-gradient(135deg, #dfe6ed 0%, #c8d6e5 100%);
+    transition: background 1.2s ease;
+    color: #3d2430;
+  }
+
+  body.bright-mood {
+    background: linear-gradient(135deg, #fff0f5 0%, #ffd6e5 50%, #ffeaa7 100%);
+  }
+
+  .app-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 14px 16px;
+    position: relative;
+  }
+
+  /* شريط المراحل العلوي */
+  .top-hud {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    padding: 6px 14px;
+    border-radius: 50px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    border: 1.5px solid #ffb8cf;
+  }
+
+  .hud-step {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #f1f2f6;
+    color: #8395a7;
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+
+  .hud-step.active {
+    background: linear-gradient(135deg, #ff4d79, #ff85a2);
+    color: #fff;
+    transform: scale(1.12);
+    box-shadow: 0 3px 10px rgba(255, 77, 121, 0.35);
+  }
+
+  .hud-step.done {
+    background: #2ed573;
+    color: #fff;
+  }
+
+  .sound-btn {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 35;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1.5px solid #ffb8cf;
+    background: rgba(255, 255, 255, 0.95);
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  /* البطاقة الرئيسية */
+  .game-card {
+    width: 100%;
+    max-width: 400px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 30px;
+    padding: 24px 18px;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(214, 51, 108, 0.16);
+    border: 2.5px solid #fff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stage {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    animation: popStage 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .stage.active {
+    display: flex;
+  }
+
+  @keyframes popStage {
+    from { opacity: 0; transform: scale(0.95) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .pill-tag {
+    background: #fff0f5;
+    color: #e03e6b;
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 4px 14px;
+    border-radius: 50px;
+    border: 1px solid #ffc2d4;
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 900;
+    color: #d6336c;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+
+  p {
+    font-size: 14.5px;
+    color: #633949;
+    line-height: 1.65;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+
+  .btn-play {
+    background: linear-gradient(135deg, #ff4d79 0%, #ff7597 100%);
+    color: #fff;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 50px;
+    font-size: 16px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(255, 77, 121, 0.35);
+    transition: transform 0.15s ease;
+    margin-top: 6px;
+  }
+
+  .btn-play:active {
+    transform: scale(0.94);
+  }
+
+  /* المرحلة 1: سحق الغيوم */
+  .clouds-arena {
+    width: 100%;
+    height: 220px;
+    background: linear-gradient(180deg, #eef2f7 0%, #fff5f8 100%);
+    border-radius: 22px;
+    border: 2px dashed #ffccd5;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .worry-cloud {
+    position: absolute;
+    background: #576574;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 14px rgba(87, 101, 116, 0.35);
+    animation: floatCloud 2.5s ease-in-out infinite alternate;
+    transition: transform 0.15s ease;
+  }
+
+  .worry-cloud::before {
+    content: '☁️ ';
+  }
+
+  .worry-cloud:active {
+    transform: scale(0.85);
+  }
+
+  @keyframes floatCloud {
+    from { transform: translateY(0) translateX(-4px); }
+    to { transform: translateY(-8px) translateX(4px); }
+  }
+
+  .smash-msg {
+    min-height: 24px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #e03e6b;
+  }
+
+  /* المرحلة 2: صيد القلوب */
+  .catch-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff5f8;
+    padding: 8px 14px;
+    border-radius: 14px;
+    margin-bottom: 10px;
+    font-weight: 800;
+    font-size: 14px;
+    color: #d6336c;
+  }
+
+  #catchCanvas {
+    width: 100%;
+    height: 240px;
+    background: linear-gradient(180deg, #fff0f5 0%, #ffe3ec 100%);
+    border-radius: 20px;
+    border: 2px solid #ffb8cf;
+    touch-action: none;
+    display: block;
+  }
+
+  .catch-controls {
+    display: flex;
+    gap: 16px;
+    margin-top: 10px;
+  }
+
+  .dir-btn {
+    width: 58px;
+    height: 42px;
+    border-radius: 14px;
+    border: 1.5px solid #ffb8cf;
+    background: #fff;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+  }
+
+  .dir-btn:active {
+    background: #ffe3ec;
+    transform: scale(0.94);
+  }
+
+  /* المرحلة 3: صيدلية السعادة */
+  .rx-header {
+    width: 100%;
+    background: #f0f9ff;
+    border: 1.5px solid #bae6fd;
+    border-radius: 16px;
+    padding: 10px;
+    margin-bottom: 12px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0369a1;
+  }
+
+  .capsules-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 12px;
+  }
+
+  .capsule-btn {
+    background: #fff;
+    border: 2px solid #ffc2d4;
+    border-radius: 18px;
+    padding: 14px 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 14px;
+    color: #4a202d;
+    transition: all 0.2s ease;
+    box-shadow: 0 5px 12px rgba(214, 51, 108, 0.08);
+  }
+
+  .capsule-btn.taken {
+    background: #fff0f5;
+    border-color: #2ed573;
+    transform: scale(0.98);
+  }
+
+  .dose-result {
+    width: 100%;
+    min-height: 68px;
+    background: #fff9fb;
+    border: 1.5px dashed #ff8fa3;
+    border-radius: 16px;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #5a2a38;
+    line-height: 1.6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* المرحلة 4: عجلة الحظ والدلال */
+  .wheel-wrapper {
+    position: relative;
+    width: 230px;
+    height: 230px;
+    margin: 8px auto 14px;
+  }
+
+  .wheel-pointer {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 26px;
+    z-index: 10;
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.2));
+  }
+
+  .wheel-disc {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 5px solid #fff;
+    box-shadow: 0 10px 25px rgba(214, 51, 108, 0.25);
+    background: conic-gradient(
+      #ff6b8b 0deg 60deg,
+      #ffbe76 60deg 120deg,
+      #ff8fa3 120deg 180deg,
+      #7ed6df 180deg 240deg,
+      #f8a5c2 240deg 300deg,
+      #f6e58d 300deg 360deg
+    );
+    transition: transform 3.8s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .wheel-center {
+    width: 48px;
+    height: 48px;
+    background: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    z-index: 5;
+  }
+
+  .wheel-labels {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .w-label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    font-size: 11px;
+    font-weight: 900;
+    color: #3d2430;
+    transform-origin: 0 0;
+    width: 90px;
+    text-align: center;
+  }
+
+  .prize-card {
+    background: linear-gradient(135deg, #fff5f8, #fff9db);
+    border: 2px solid #ffb8cf;
+    border-radius: 20px;
+    padding: 16px;
+    width: 100%;
+    margin-top: 8px;
+    animation: popStage 0.4s ease;
+  }
+
+  .confetti-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+  }
+</style>
+</head>
+<body>
+
+<div class="confetti-layer" id="confettiLayer"></div>
+<button class="sound-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
+
+<div class="top-hud">
+  <div class="hud-step active" id="hud1">1</div>
+  <div class="hud-step" id="hud2">2</div>
+  <div class="hud-step" id="hud3">3</div>
+  <div class="hud-step" id="hud4">4</div>
+</div>
+
+<div class="app-container">
+  <div class="game-card">
+
+    <!-- شاشة البداية -->
+    <div class="stage active" id="stage0">
+      <div style="font-size: 62px; margin-bottom: 8px;">🎮💖</div>
+      <div class="pill-tag">مهمة خاصة لـ Bebşko</div>
+      <h1>ممنوع الزعل اليوم يا أجمل بنوتة!</h1>
+      <p>أشرف جهّز لكِ 4 تحديات ممتعة وسريعة لطرد أي ضيق وإعادة ابتسامتكِ الحلوة فوراً.</p>
+      <button class="btn-play" onclick="startGame()">ابدئي اللعب الآن 🚀</button>
+    </div>
+
+    <!-- المرحلة 1: مطرقة سحق الهموم -->
+    <div class="stage" id="stage1">
+      <div class="pill-tag">المرحلة 1 / 4 — طرد الزعل 🔨</div>
+      <h1>اسحقي غيوم الضيق!</h1>
+      <p style="margin-bottom: 8px;">المسي كل غيمة رمادية لتنفجر وتتحول إلى فرح:</p>
+      <div class="clouds-arena" id="cloudsArena"></div>
+      <div class="smash-msg" id="smashMsg">المسي الغيوم لتنظيف السماء 👆</div>
+      <button class="btn-play" id="nextToStage2" style="display: none;" onclick="goStage(2)">رائع! للمرحلة التالية ➔</button>
+    </div>
+
+    <!-- المرحلة 2: صيد القلوب -->
+    <div class="stage" id="stage2">
+      <div class="pill-tag">المرحلة 2 / 4 — صيد السعادة 🧺</div>
+      <h1>اجمعي 10 قلوب وشوكولاتة!</h1>
+      <div class="catch-header">
+        <span>النقاط: <b id="scoreVal">0</b> / 10 💖</span>
+        <span>تجنّبي المطر 🌧️</span>
+      </div>
+      <canvas id="catchCanvas" width="340" height="240"></canvas>
+      <div class="catch-controls">
+        <button class="dir-btn" ontouchstart="moveBasket(30)" onclick="moveBasket(30)">➡️</button>
+        <button class="dir-btn" ontouchstart="moveBasket(-30)" onclick="moveBasket(-30)">⬅️</button>
+      </div>
+    </div>
+
+    <!-- المرحلة 3: صيدلية السعادة -->
+    <div class="stage" id="stage3">
+      <div class="pill-tag">المرحلة 3 / 4 — صيدلية السعادة 💊</div>
+      <h1>وصفة د. أشرف العلاجية</h1>
+      <div class="rx-header">المريضة: أغلى إنسانة (Bebşko) — الجرعة: 4 كبسولات</div>
+      <div class="capsules-grid">
+        <button class="capsule-btn" onclick="takeCapsule(this, '😂 كبسولة الضحك: تذكّري أنكِ لما تزعلين يصير وجهكِ مثل القطة الغاضبة اللي تبي شوكولاتة.. اضحكي يلا!')">
+          <span style="font-size: 26px;">😂</span>
+          <span>كبسولة الضحك</span>
+        </button>
+        <button class="capsule-btn" onclick="takeCapsule(this, '🥰 كبسولة الحنان: مهما صار، أنا دائماً بجانبكِ وقلبي سندكِ في كل وقت يا روحي.')">
+          <span style="font-size: 26px;">🥰</span>
+          <span>كبسولة الحنان</span>
+        </button>
+        <button class="capsule-btn" onclick="takeCapsule(this, '👑 كبسولة الدلال: هذه البطاقة تمنحكِ حق طلب أي شيء من أشرف اليوم بدون أي نقاش!')">
+          <span style="font-size: 26px;">👑</span>
+          <span>كبسولة الدلال</span>
+        </button>
+        <button class="capsule-btn" onclick="takeCapsule(this, '🌟 كبسولة الفخر: أنتِ أجمل وأقوى وأطيب قلب عرفته في حياتي كلها، وأنا محظوظ بكِ.')">
+          <span style="font-size: 26px;">🌟</span>
+          <span>كبسولة الفخر</span>
+        </button>
+      </div>
+      <div class="dose-result" id="doseResult">اختاري كبسولة لتناولي جرعة السعادة 👆</div>
+      <button class="btn-play" id="nextToStage4" style="display: none;" onclick="goStage(4)">للمرحلة الأخيرة 🎡</button>
+    </div>
+
+    <!-- المرحلة 4: عجلة الحظ والدلال -->
+    <div class="stage" id="stage4">
+      <div class="pill-tag">المرحلة 4 / 4 — عجلة الدلال 🎡</div>
+      <h1>أديري العجلة لتربحي جائزتكِ!</h1>
+      <div class="wheel-wrapper">
+        <div class="wheel-pointer">🔻</div>
+        <div class="wheel-disc" id="wheelDisc">
+          <div class="wheel-labels">
+            <div class="w-label" style="transform: rotate(-60deg) translate(22px, -8px);">عشاء 🍕</div>
+            <div class="w-label" style="transform: rotate(0deg) translate(22px, -8px);">شوكولاتة 🍫</div>
+            <div class="w-label" style="transform: rotate(60deg) translate(22px, -8px);">أمنية ✨</div>
+            <div class="w-label" style="transform: rotate(120deg) translate(22px, -8px);">مشوار 🚗</div>
+            <div class="w-label" style="transform: rotate(180deg) translate(22px, -8px);">غزل 💖</div>
+            <div class="w-label" style="transform: rotate(240deg) translate(22px, -8px);">دلال 👑</div>
+          </div>
+          <div class="wheel-center">🎁</div>
+        </div>
+      </div>
+      <button class="btn-play" id="spinBtn" onclick="spinWheel()">أديري العجلة الآن 🎲</button>
+
+      <div class="prize-card" id="prizeCard" style="display: none;">
+        <h1 id="prizeTitle" style="font-size: 19px; margin-bottom: 6px;"></h1>
+        <p id="prizeDesc" style="margin-bottom: 10px; font-size: 14px;"></p>
+        <div style="font-weight: 900; color: #d6336c; font-size: 15px;">صوّري الشاشة وأرسليها لأشرف للتنفيذ فوراً! 📸❤️</div>
+        <button class="btn-play" style="margin-top: 10px; padding: 9px 22px; font-size: 14px;" onclick="burstCelebration()">احتفلي بالقلوب 💖</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  /* محرك المؤثرات الصوتية الخفيفة */
+  let audioCtx = null;
+  let soundOn = true;
+
+  function playPopSound(freq = 520, type = 'sine') {
+    if (!soundOn) return;
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.4, audioCtx.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.15);
+  }
+
+  function toggleSound() {
+    soundOn = !soundOn;
+    document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+  }
+
+  /* التنقل بين المراحل */
+  function startGame() {
+    playPopSound(600);
+    goStage(1);
+    initClouds();
+  }
+
+  function goStage(num) {
+    document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+    document.getElementById('stage' + num).classList.add('active');
+    for (let i = 1; i <= 4; i++) {
+      const el = document.getElementById('hud' + i);
+      el.classList.remove('active', 'done');
+      if (i < num) el.classList.add('done');
+      if (i === num) el.classList.add('active');
+    }
+    if (num === 2) startCatchGame();
+  }
+
+  /* المرحلة 1: سحق الغيوم */
+  const worries = [
+    { text: 'الزعل', reply: 'طردنا الزعل وحوّلناه لوردة! 🌸', top: '14%', left: '12%' },
+    { text: 'التفكير الزائد', reply: 'لا تفكري كثيراً، أشرف معكِ دائماً! 💖', top: '18%', left: '54%' },
+    { text: 'التعب', reply: 'سلامة قلبكِ من كل تعب يا روحي! ✨', top: '48%', left: '28%' },
+    { text: 'التوتر', reply: 'انفجر التوتر وصار فراشة حلوة! 🦋', top: '70%', left: '10%' },
+    { text: 'الضيق', reply: 'ما عاش الضيق بقلبكِ يا أغلى Bebşko! 😊', top: '68%', left: '55%' }
+  ];
+  let smashedCount = 0;
+
+  function initClouds() {
+    const arena = document.getElementById('cloudsArena');
+    arena.innerHTML = '';
+    smashedCount = 0;
+    worries.forEach(w => {
+      const btn = document.createElement('div');
+      btn.className = 'worry-cloud';
+      btn.textContent = w.text;
+      btn.style.top = w.top;
+      btn.style.left = w.left;
+      btn.onclick = () => {
+        if (btn.dataset.smashed) return;
+        btn.dataset.smashed = '1';
+        playPopSound(680, 'triangle');
+        btn.style.background = '#ff6b8b';
+        btn.innerHTML = '🌸 تم السحق!';
+        document.getElementById('smashMsg').textContent = w.reply;
+        smashedCount++;
+        if (smashedCount === worries.length) {
+          document.body.classList.add('bright-mood');
+          document.getElementById('smashMsg').textContent = 'أشرقت الشمس وصفا مزاجكِ! ☀️💖';
+          burstCelebration();
+          document.getElementById('nextToStage2').style.display = 'inline-block';
+        }
+      };
+      arena.appendChild(btn);
+    });
+  }
+
+  /* المرحلة 2: صيد القلوب */
+  let catchRunning = false;
+  let score = 0;
+  let basketX = 140;
+  let fallingItems = [];
+
+  function startCatchGame() {
+    const canvas = document.getElementById('catchCanvas');
+    const ctx = canvas.getContext('2d');
+    catchRunning = true;
+    score = 0;
+    basketX = canvas.width / 2 - 30;
+    fallingItems = [];
+    document.getElementById('scoreVal').textContent = '0';
+
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const touchX = e.touches[0].clientX - rect.left;
+      basketX = Math.max(0, Math.min(canvas.width - 60, (touchX / rect.width) * canvas.width - 30));
+    }, { passive: false });
+
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      basketX = Math.max(0, Math.min(canvas.width - 60, (mouseX / rect.width) * canvas.width - 30));
+    });
+
+    let frame = 0;
+    function gameLoop() {
+      if (!catchRunning) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      frame++;
+      if (frame % 32 === 0) {
+        const types = [
+          { icon: '💖', pts: 1 },
+          { icon: '🍫', pts: 2 },
+          { icon: '⭐', pts: 1 },
+          { icon: '🌧️', pts: -1 }
+        ];
+        const pick = types[Math.floor(Math.random() * types.length)];
+        fallingItems.push({
+          x: Math.random() * (canvas.width - 30) + 15,
+          y: -15,
+          speed: Math.random() * 1.6 + 2.1,
+          icon: pick.icon,
+          pts: pick.pts
+        });
+      }
+
+      // رسم السلة
+      ctx.font = '38px Arial';
+      ctx.fillText('🧺', basketX + 10, canvas.height - 12);
+
+      // تحديث العناصر المتساقطة
+      for (let i = fallingItems.length - 1; i >= 0; i--) {
+        const it = fallingItems[i];
+        it.y += it.speed;
+        ctx.font = '26px Arial';
+        ctx.fillText(it.icon, it.x, it.y);
+
+        // التحقق من الالتقاط
+        if (it.y > canvas.height - 46 && it.y < canvas.height - 8 && it.x > basketX - 15 && it.x < basketX + 60) {
+          score = Math.max(0, score + it.pts);
+          document.getElementById('scoreVal').textContent = Math.min(10, score);
+          playPopSound(it.pts > 0 ? 740 : 240);
+          fallingItems.splice(i, 1);
+
+          if (score >= 10) {
+            catchRunning = false;
+            burstCelebration();
+            setTimeout(() => goStage(3), 700);
+            return;
+          }
+          continue;
+        }
+
+        if (it.y > canvas.height + 20) fallingItems.splice(i, 1);
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+    gameLoop();
+  }
+
+  function moveBasket(delta) {
+    const canvas = document.getElementById('catchCanvas');
+    basketX = Math.max(0, Math.min(canvas.width - 60, basketX + delta));
+  }
+
+  /* المرحلة 3: صيدلية السعادة */
+  let capsulesCount = 0;
+  function takeCapsule(btn, text) {
+    playPopSound(640);
+    document.getElementById('doseResult').textContent = text;
+    if (!btn.classList.contains('taken')) {
+      btn.classList.add('taken');
+      capsulesCount++;
+      if (capsulesCount === 4) {
+        burstCelebration();
+        document.getElementById('nextToStage4').style.display = 'inline-block';
+      }
+    }
+  }
+
+  /* المرحلة 4: عجلة الحظ والدلال */
+  let spun = false;
+  const prizes = [
+    { title: '🎉 مبروك: عشاء أو وجبة لذيذة على حساب أشرف!', desc: 'اختاري المطعم أو الأكلة التي تشتهينها الآن بدون تردد.' },
+    { title: '🍫 مبروك: شوكولاتتكِ المفضلة قادمة إليكِ!', desc: 'جرعة سعادة فورية بطعم الشوكولاتة اللذيذة.' },
+    { title: '✨ مبروك: أمنية محققة بلا نقاش!', desc: 'اطلبي أي طلب يخطر ببالكِ اليوم وأشرف ينفّذه فوراً.' },
+    { title: '🚗 مبروك: مشوار جميل لتغيير الجو!', desc: 'جولة ممتعة في المكان الذي تحبينه لتنسي كل التعب.' },
+    { title: '💖 مبروك: رسالة غزل ومكالمة طويلة!', desc: 'لأن صوتكِ وضحكتكِ هما أحلى شيء في الدنيا.' },
+    { title: '👑 مبروك: يوم الدلال الملكي الكامل!', desc: 'اليوم أنتِ الملكة وكل أوامركِ مجابة بكل حب.' }
+  ];
+
+  function spinWheel() {
+    if (spun) return;
+    spun = true;
+    playPopSound(500);
+    const wheel = document.getElementById('wheelDisc');
+    const chosenIdx = Math.floor(Math.random() * prizes.length);
+    const extraSpins = 360 * 6;
+    const targetAngle = extraSpins + (360 - chosenIdx * 60 - 30);
+    wheel.style.transform = `rotate(${targetAngle}deg)`;
+
+    setTimeout(() => {
+      playPopSound(820);
+      burstCelebration();
+      document.getElementById('spinBtn').style.display = 'none';
+      const win = prizes[chosenIdx];
+      document.getElementById('prizeTitle').textContent = win.title;
+      document.getElementById('prizeDesc').textContent = win.desc;
+      document.getElementById('prizeCard').style.display = 'block';
+    }, 3900);
+  }
+
+  /* احتفال القلوب المتطايرة */
+  function burstCelebration() {
+    const layer = document.getElementById('confettiLayer');
+    const items = ['💖', '🌸', '✨', '🍫', '🥰', '🌹'];
+    for (let i = 0; i < 28; i++) {
+      const p = document.createElement('div');
+      p.textContent = items[Math.floor(Math.random() * items.length)];
+      p.style.position = 'absolute';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.top = '102vh';
+      p.style.fontSize = (Math.random() * 18 + 18) + 'px';
+      p.style.transition = `transform ${Math.random() * 1.8 + 1.8}s ease-out, opacity 2.2s`;
+      layer.appendChild(p);
+      setTimeout(() => {
+        p.style.transform = `translateY(-112vh) rotate(${Math.random() * 360}deg)`;
+        p.style.opacity = '0';
+      }, 30);
+      setTimeout(() => p.remove(), 3200);
+    }
+  }
+</script>
+</body>
+</html>
